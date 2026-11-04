@@ -27,6 +27,18 @@ export interface Asset {
   createdAt: string;
 }
 
+/** The cutout returned by removeBackground. */
+export interface BackgroundRemovedAsset {
+  id: string;
+  /** Ready-to-use delivery URL. Pass to url() with `bg` to put it on a colour. */
+  url: string;
+  storageKey: string;
+  format: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}
+
 /** The lighter shape returned by listMedia. */
 export interface MediaListItem {
   id: string;

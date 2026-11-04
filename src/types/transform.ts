@@ -1,5 +1,6 @@
 import type {
   AUDIO_FORMAT,
+  DOCUMENT_FORMAT,
   FIT,
   GRAVITY,
   IMAGE_FORMAT,
@@ -14,8 +15,9 @@ export type ImageFormat = (typeof IMAGE_FORMAT)[keyof typeof IMAGE_FORMAT];
 export type VideoFormat = (typeof VIDEO_FORMAT)[keyof typeof VIDEO_FORMAT];
 export type AudioFormat = (typeof AUDIO_FORMAT)[keyof typeof AUDIO_FORMAT];
 export type TextFormat = (typeof TEXT_FORMAT)[keyof typeof TEXT_FORMAT];
+export type DocumentFormat = (typeof DOCUMENT_FORMAT)[keyof typeof DOCUMENT_FORMAT];
 
-export type OutputFormat = ImageFormat | VideoFormat | AudioFormat | TextFormat;
+export type OutputFormat = ImageFormat | VideoFormat | AudioFormat | TextFormat | DocumentFormat;
 
 export type Fit = (typeof FIT)[keyof typeof FIT];
 export type Gravity = (typeof GRAVITY)[keyof typeof GRAVITY];
@@ -28,7 +30,7 @@ export type Radius = number | typeof RADIUS_MAX;
  * passed to upload. Every field is optional; an empty object is a no-op.
  */
 export interface TransformParams {
-  /** Output format. Also decides OCR (`txt`) and video thumbnail extraction. */
+  /** Output format. Also decides OCR (`txt`), document conversion and video thumbnail extraction. */
   format?: OutputFormat;
   /** Target width in pixels, up to MAX_DIMENSION. */
   width?: number;
@@ -53,6 +55,8 @@ export interface TransformParams {
   trimEnd?: number;
   videoCodec?: VideoCodec;
   fps?: number;
+  /** Page of a PDF to render when converting it to `png` or `jpeg`. Defaults to 1. */
+  page?: number;
   /** Key of a saved preset, applied instead of the individual fields. */
   preset?: string;
 }

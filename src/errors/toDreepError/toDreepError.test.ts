@@ -13,6 +13,7 @@ import toDreepError from "@/errors/toDreepError";
 test("maps each status onto its class", () => {
   const cases = [
     [HTTP_STATUS.BAD_REQUEST, DreepValidationError],
+    [HTTP_STATUS.PAYLOAD_TOO_LARGE, DreepValidationError],
     [HTTP_STATUS.UNAUTHORIZED, DreepAuthError],
     [HTTP_STATUS.FORBIDDEN, DreepAuthError],
     [HTTP_STATUS.PAYMENT_REQUIRED, DreepLimitError],

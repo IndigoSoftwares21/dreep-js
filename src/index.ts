@@ -16,6 +16,10 @@ export type { SignableAsset, UrlTarget } from "@/types/urlTarget";
 export type { UploadFile } from "@/types/upload";
 export type {
   Asset,
+  BackgroundRemovedAsset,
+  ConvertedDocument,
+  ConvertFormat,
+  DocumentFormat,
   DreepConfig,
   Folder,
   FolderListing,

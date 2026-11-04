@@ -1,16 +1,19 @@
 export type {
   Asset,
+  BackgroundRemovedAsset,
   MediaListing,
   MediaListItem,
   Pagination,
   PresignedUpload,
 } from "@/types/asset";
 export type { DreepConfig } from "@/types/config";
+export type { ConvertedDocument, ConvertFormat } from "@/types/document";
 export type { Folder, FolderListing } from "@/types/folder";
 export type { Preset } from "@/types/preset";
 export type { QueryParams, RequestFn, RequestOptions } from "@/types/request";
 export type {
   AudioFormat,
+  DocumentFormat,
   Fit,
   Gravity,
   ImageFormat,

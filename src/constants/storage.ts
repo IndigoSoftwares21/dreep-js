@@ -11,6 +11,8 @@ export type AccessControlType =
 /** An asset is only listable and fetchable once it reaches `ready`. */
 export const ASSET_STATUS = {
     PENDING: "pending",
+    /** Still being produced, e.g. a long document conversion. Its URL answers 202 until ready. */
+    PROCESSING: "processing",
     READY: "ready",
     ABANDONED: "abandoned",
 } as const;

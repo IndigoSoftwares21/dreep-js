@@ -24,6 +24,23 @@ export const AUDIO_FORMAT = {
     AAC: "aac",
 } as const;
 
+/**
+ * Requesting one of these on a Word, Excel, PowerPoint or PDF asset converts
+ * it. Documents convert within their own family (a spreadsheet can't become a
+ * Word document); any of them converts to PDF, and a PDF to docx.
+ */
+export const DOCUMENT_FORMAT = {
+    PDF: "pdf",
+    DOCX: "docx",
+    ODT: "odt",
+    RTF: "rtf",
+    XLSX: "xlsx",
+    ODS: "ods",
+    CSV: "csv",
+    PPTX: "pptx",
+    ODP: "odp",
+} as const;
+
 /** Requesting a text format on an image or PDF runs OCR rather than a conversion. */
 export const TEXT_FORMAT = {
     TXT: "txt",

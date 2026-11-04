@@ -32,6 +32,7 @@ const toTransformQuery = ({ transform }: ToTransformQueryParams): QueryParams =>
         [QUERY_PARAM.TRIM_END]: transform.trimEnd,
         [QUERY_PARAM.VIDEO_CODEC]: transform.videoCodec,
         [QUERY_PARAM.FPS]: transform.fps,
+        [QUERY_PARAM.PAGE]: transform.page,
         [QUERY_PARAM.PRESET]: transform.preset,
     };
 };

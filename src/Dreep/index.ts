@@ -3,6 +3,7 @@ import DreepError from "@/errors/DreepError";
 import createRequest from "@/http/createRequest";
 import confirmUpload, { type ConfirmUploadParams } from "@/resources/confirmUpload";
 import createFolder, { type CreateFolderParams } from "@/resources/createFolder";
+import convertDocument, { type ConvertDocumentParams } from "@/resources/convertDocument";
 import createPreset, { type CreatePresetParams } from "@/resources/createPreset";
 import deleteMedia, { type DeleteMediaParams } from "@/resources/deleteMedia";
 import deletePreset, { type DeletePresetParams } from "@/resources/deletePreset";
@@ -25,11 +26,13 @@ import buildSignedAssetUrl from "@/url/buildSignedAssetUrl";
 import assertServerRuntime from "@/utils/assertServerRuntime";
 import type {
   Asset,
+  BackgroundRemovedAsset,
   MediaListing,
   MediaListItem,
   PresignedUpload,
 } from "@/types/asset";
 import type { DreepConfig } from "@/types/config";
+import type { ConvertedDocument } from "@/types/document";
 import type { Folder, FolderListing } from "@/types/folder";
 import type { Preset } from "@/types/preset";
 import type { RequestFn } from "@/types/request";
@@ -131,8 +134,16 @@ class Dreep {
   }
 
   /** Cuts the subject out of an image, keeping the alpha channel. */
-  removeBackground(params: Public<RemoveBackgroundParams>): Promise<Asset> {
+  removeBackground(params: Public<RemoveBackgroundParams>): Promise<BackgroundRemovedAsset> {
     return removeBackground({ ...params, request: this.#request });
+  }
+
+  /**
+   * Converts a document - Word to PDF, PDF to Word, a spreadsheet to CSV, a
+   * PDF page to an image - and stores the result as a new asset.
+   */
+  convertDocument(params: Public<ConvertDocumentParams>): Promise<ConvertedDocument> {
+    return convertDocument({ ...params, request: this.#request });
   }
 
   /** Runs OCR over an image or PDF. */

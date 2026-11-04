@@ -13,6 +13,7 @@ export const API_PATH = {
     PRESETS: "/presets",
     OCR: "/ocr",
     BG_REMOVE: "/bg-remove",
+    CONVERT: "/convert",
     USAGE: "/usage",
 } as const;
 

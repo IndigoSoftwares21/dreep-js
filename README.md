@@ -13,7 +13,7 @@
 
 # dreep
 
-The official Node.js SDK for [Dreep](https://dreep.cloud) — media storage, image and video transformation, OCR, and background removal.
+The official Node.js SDK for [Dreep](https://dreep.cloud) — media storage, image and video transformation, document conversion, OCR, and background removal.
 
 - **Zero dependencies.** Built on native `fetch` and `node:crypto`.
 - **Fully typed.** Written in TypeScript, ships `.d.ts` — every transform parameter is autocompleted and checked.
@@ -213,7 +213,8 @@ you store URLs rather than assets, pass the string directly: `dreep.url(storedUr
 
 Transforms run on the fly and are cached, so one original serves every size you ask for.
 Requesting an image format on a video extracts a thumbnail; requesting `txt` on an image
-or PDF runs OCR and returns plain text.
+or PDF runs OCR and returns plain text; requesting `pdf` on a Word, Excel or PowerPoint
+file converts it (see [Document conversion](#document-conversion)).
 
 ### `dreep.signedUrl(asset, options)`
 
@@ -238,7 +239,7 @@ Accepted by `url()`, `signedUrl()`, `upload()` and `confirmUpload()`:
 
 | Parameter              | Applies to          | Description                                                                                                                                                                                 |
 | ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format`               | image, video, audio | Output format. Images: `jpeg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`. Videos: `mp4`, `webm`, `mov`, `hls`, `m3u8`, `gif`. Audio: `mp3`, `wav`, `aac`. Text: `txt` (runs OCR) |
+| `format`               | all                 | Output format. Images: `jpeg`, `png`, `webp`, `avif`, `tiff`, `gif`, `heic`, `heif`. Videos: `mp4`, `webm`, `mov`, `hls`, `m3u8`, `gif`. Audio: `mp3`, `wav`, `aac`. Text: `txt` (runs OCR). Documents: `pdf`, `docx`, `odt`, `rtf`, `xlsx`, `ods`, `csv`, `pptx`, `odp` |
 | `width`, `height`      | image, video        | Target size in pixels, max 4000                                                                                                                                                             |
 | `fit`                  | image, video        | `cover`, `contain`, `fill`, `inside`, `outside`                                                                                                                                             |
 | `quality`              | image, video        | 1–100                                                                                                                                                                                       |
@@ -252,10 +253,12 @@ Accepted by `url()`, `signedUrl()`, `upload()` and `confirmUpload()`:
 | `trimStart`, `trimEnd` | video               | Trim points in seconds                                                                                                                                                                      |
 | `videoCodec`           | video               | `h264`, `vp8`, `vp9`, `hevc`                                                                                                                                                                |
 | `fps`                  | video               | Output frame rate                                                                                                                                                                           |
+| `page`                 | PDF                 | Page to render when converting a PDF to `png` or `jpeg`. Defaults to 1                                                                                                                      |
 | `preset`               | image, video        | A saved preset key, applied instead of individual fields                                                                                                                                    |
 
-Conversion stays within media families — image to image, video to video, HLS or GIF.
-Raw files such as PDFs are stored as-is and can't be format-converted.
+Conversion stays within media families — image to image, video to video, HLS or GIF, and
+documents within their own family (Word to Word formats or PDF, and so on). Other raw files,
+such as ZIPs, are stored as-is.
 
 ## Media
 
@@ -379,6 +382,50 @@ of background colours as ordinary transforms:
 dreep.url(asset, { bg: "ffffff" });
 dreep.url(asset, { bg: "000000" });
 ```
+
+## Document conversion
+
+Word, Excel and PowerPoint files convert to PDF or another format in the same family,
+and PDFs convert to Word, or one page to an image:
+
+| Upload                             | Convert to                     |
+| ---------------------------------- | ------------------------------ |
+| Word: `doc`, `docx`, `odt`, `rtf`  | `pdf`, `docx`, `odt`, `rtf`    |
+| Excel: `xls`, `xlsx`, `ods`, `csv` | `pdf`, `xlsx`, `ods`, `csv`    |
+| PowerPoint: `ppt`, `pptx`, `odp`   | `pdf`, `pptx`, `odp`           |
+| PDF                                | `docx`, or one page as `png`/`jpeg` |
+
+### By URL, for files already in Dreep
+
+```ts
+dreep.url(contract, { format: "pdf" });
+dreep.url(brochure, { format: "png", page: 2 });
+dreep.signedUrl(contract, { expiresIn: 300, transform: { format: "pdf" } });
+```
+
+The first request converts the file and the result is cached, so later requests are
+served straight from cache and aren't counted again. A large document may answer `202`
+while it converts — request it again after a few seconds.
+
+### Upload and convert in one call
+
+```ts
+const pdf = await dreep.convertDocument({ file, format: "pdf", folder: "contracts" });
+
+pdf.url;    // https://cdn.dreep.cloud/api/v1/fetch/5c1d8a72….pdf
+pdf.status; // "ready"
+```
+
+The result is saved as a new asset, in the folder you name (`folder`, `folderId` or
+`key`) or the project's default folder. The call waits for the conversion, up to two
+minutes; a longer one comes back with `status: "processing"`, and its `url` answers
+`202` until it's ready.
+
+Each conversion counts toward your plan's monthly document conversions. On the Free plan,
+PDF output is trimmed to the first 5 pages. Running out of conversions, or a paid-only
+conversion on Free (PDF to Word, page images past page 5), throws `DreepLimitError`. A
+document over the plan's size limit (10 MB on Free, 100 MB on paid plans), an unsupported
+format, or a document that can't be converted throws `DreepValidationError`.
 
 ## Usage
 

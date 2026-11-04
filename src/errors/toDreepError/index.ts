@@ -44,7 +44,8 @@ const toDreepError = ({ status, body }: ToDreepErrorParams): DreepError => {
         return new DreepAuthError(message, options);
     }
 
-    if (status === HTTP_STATUS.BAD_REQUEST) {
+    // 413 is a file over the plan's size limit - bad input, like a 400.
+    if (status === HTTP_STATUS.BAD_REQUEST || status === HTTP_STATUS.PAYLOAD_TOO_LARGE) {
         return new DreepValidationError(message, options);
     }
 

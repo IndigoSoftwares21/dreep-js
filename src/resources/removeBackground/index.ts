@@ -1,7 +1,7 @@
 import { API_PATH, BODY_FIELD } from "@/constants/api";
 import { HTTP_METHOD } from "@/constants/http";
 import buildFormData from "@/utils/buildFormData";
-import type { Asset } from "@/types/asset";
+import type { BackgroundRemovedAsset } from "@/types/asset";
 import type { FolderTarget, ResourceParams } from "@/types/resource";
 import type { UploadFile } from "@/types/upload";
 
@@ -27,7 +27,7 @@ const removeBackground = ({
   folderId,
   autoCreateFolders,
   signal,
-}: RemoveBackgroundParams): Promise<Asset> =>
+}: RemoveBackgroundParams): Promise<BackgroundRemovedAsset> =>
   buildFormData({
     file,
     filename,
@@ -36,13 +36,16 @@ const removeBackground = ({
       [BODY_FIELD.FOLDER_ID]: folderId,
       [BODY_FIELD.AUTO_CREATE_FOLDERS]: autoCreateFolders,
     },
-  }).then((formData) =>
-    request<Asset>({
-      method: HTTP_METHOD.POST,
-      path: API_PATH.BG_REMOVE,
-      formData,
-      signal,
-    }),
-  );
+  })
+    .then((formData) =>
+      request<{ asset: BackgroundRemovedAsset }>({
+        method: HTTP_METHOD.POST,
+        path: API_PATH.BG_REMOVE,
+        formData,
+        signal,
+      }),
+    )
+    // The API wraps the result as { asset }.
+    .then(({ asset }) => asset);
 
 export default removeBackground;

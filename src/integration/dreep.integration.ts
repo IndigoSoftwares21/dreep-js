@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import Dreep from "@/Dreep";
 import DreepNotFoundError from "@/errors/DreepNotFoundError";
+import DreepValidationError from "@/errors/DreepValidationError";
 import type { Asset } from "@/types/asset";
 
 /**
@@ -106,4 +107,94 @@ describe("live API", { skip: !apiKey && "DREEP_API_KEY not set" }, () => {
       (error: unknown) => error instanceof DreepNotFoundError,
     );
   });
+});
+
+/** A minimal Rich Text document - a Word-family file small enough to inline. */
+const HELLO_RTF = Buffer.from("{\\rtf1\\ansi Hello from the Dreep SDK integration test.}");
+
+const SMALL_CSV = Buffer.from("name,zip,amount\nAda,01234,12.5\n");
+
+/** A conversion by URL may answer 202 while it runs - poll until it's ready. */
+const fetchWhenReady = async (url: string, attempts = 20): Promise<Response> => {
+  for (let attempt = 1; ; attempt += 1) {
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    if (response.status !== 202 || attempt === attempts) {
+      return response;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+};
+
+describe("document conversion", { skip: !apiKey && "DREEP_API_KEY not set" }, () => {
+  const dreep = new Dreep({ apiKey: apiKey ?? "" });
+  const created: string[] = [];
+
+  after(async () => {
+    for (const id of created) {
+      await dreep.deleteMedia({ id }).catch(() => undefined);
+    }
+  });
+
+  test("convertDocument turns an RTF into a stored PDF", async () => {
+    const pdf = await dreep.convertDocument({
+      file: HELLO_RTF,
+      filename: "hello.rtf",
+      format: "pdf",
+      folder: TEST_FOLDER,
+    });
+    created.push(pdf.id);
+
+    assert.equal(pdf.status, "ready");
+    assert.equal(pdf.format, "pdf");
+    assert.equal(pdf.filename, "hello.pdf");
+    assert.ok(pdf.sizeBytes > 0);
+
+    const response = await fetch(pdf.url);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "application/pdf");
+    assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0, 4).toString(), "%PDF");
+  });
+
+  test("convertDocument turns a CSV into an XLSX", async () => {
+    const xlsx = await dreep.convertDocument({
+      file: SMALL_CSV,
+      filename: "rows.csv",
+      format: "xlsx",
+      folder: TEST_FOLDER,
+    });
+    created.push(xlsx.id);
+
+    assert.equal(xlsx.status, "ready");
+    assert.equal(xlsx.mimetype, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+
+  test("an unsupported pair raises DreepValidationError", async () => {
+    await assert.rejects(
+      dreep.convertDocument({ file: SMALL_CSV, filename: "rows.csv", format: "docx" }),
+      (error: unknown) => error instanceof DreepValidationError,
+    );
+  });
+
+  test("url() converts an uploaded document to PDF", async () => {
+    const rtf = await dreep.upload({ file: HELLO_RTF, filename: "by-url.rtf", folder: TEST_FOLDER });
+    created.push(rtf.id);
+
+    const response = await fetchWhenReady(dreep.url(rtf, { format: "pdf" }));
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "application/pdf");
+  });
+
+  // Spends a background-removal credit, so it's opt-in.
+  test(
+    "removeBackground returns the cutout itself",
+    { skip: !process.env.DREEP_TEST_BG_REMOVE && "set DREEP_TEST_BG_REMOVE=1 to run" },
+    async () => {
+      const cutout = await dreep.removeBackground({ file: PIXEL_PNG, filename: "pixel.png", folder: TEST_FOLDER });
+      created.push(cutout.id);
+
+      assert.ok(cutout.url.startsWith("http"), cutout.url);
+      assert.equal(typeof cutout.width, "number");
+    },
+  );
 });

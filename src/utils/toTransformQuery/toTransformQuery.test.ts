@@ -44,6 +44,7 @@ test("covers every transform field", () => {
       trimEnd: 2,
       videoCodec: "h264",
       fps: 30,
+      page: 2,
       preset: "thumb",
     },
   });
@@ -53,4 +54,10 @@ test("covers every transform field", () => {
     .map(([key]) => key);
 
   assert.deepEqual(missing, [], "every field should map to a wire name");
+});
+
+test("converts a document by format, with a page for PDF images", () => {
+  const query = toTransformQuery({ transform: { format: "png", page: 3 } });
+
+  assert.equal(buildQueryString({ params: query }), "?format=png&page=3");
 });
