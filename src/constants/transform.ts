@@ -123,4 +123,5 @@ export const CANONICAL_PARAM_ORDER = [
     "blur",
     "bg",
     "radius",
+    "crop",
 ] as const;

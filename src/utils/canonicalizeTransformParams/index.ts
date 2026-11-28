@@ -6,6 +6,7 @@ import {
 } from "@/constants/transform";
 import snapToNearestBreakpoint from "@/utils/snapToNearestBreakpoint";
 import snapUpToBreakpoint from "@/utils/snapUpToBreakpoint";
+import toCropRegion from "@/utils/toCropRegion";
 import type { TransformParams } from "@/types/transform";
 
 interface CanonicalizeTransformParamsParams {
@@ -62,6 +63,10 @@ const canonicalizeTransformParams = ({
         blur: transform.blur,
         bg: transform.bg,
         radius: transform.radius,
+        crop:
+            transform.crop === undefined
+                ? undefined
+                : toCropRegion({ crop: transform.crop }),
     };
 
     // Rebuilt in the canonical order rather than returned as-is, so the object
