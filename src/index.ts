@@ -1,4 +1,5 @@
 export { default as Dreep } from "@/Dreep";
+export { default as toDreepUrl } from "@/url/toDreepUrl";
 
 export { default as DreepError } from "@/errors/DreepError";
 export { default as DreepAuthError } from "@/errors/DreepAuthError";
@@ -9,6 +10,7 @@ export { default as DreepNotFoundError } from "@/errors/DreepNotFoundError";
 export { default as DreepValidationError } from "@/errors/DreepValidationError";
 
 export type { SignedUrlOptions } from "@/Dreep";
+export type { ToDreepUrlOptions } from "@/url/toDreepUrl";
 export type { ValidationIssue } from "@/errors/DreepError";
 export type { ExtractedText } from "@/resources/extractText";
 export type { AccessControlType, AssetStatus } from "@/constants/storage";

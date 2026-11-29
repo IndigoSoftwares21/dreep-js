@@ -124,3 +124,9 @@ export const CANONICAL_PARAM_ORDER = [
     "bg",
     "radius",
 ] as const;
+
+// Cloudflare Images puts transform options under /cdn-cgi/image/, which
+// Cloudflare reserves on every domain it serves. Dreep reads the same
+// options under /_img/, which works on Dreep's domain and on your own.
+export const CLOUDFLARE_IMAGE_SEGMENT = "/cdn-cgi/image/";
+export const DREEP_IMAGE_SEGMENT = "/_img/";

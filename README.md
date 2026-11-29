@@ -233,6 +233,23 @@ dreep.signedUrl(asset, { expiresIn: 900, transform: { width: 800 } });
 The link stops working at `exp`. Anyone holding it can fetch the asset until then — no
 API key needed — so treat a signed URL as a bearer token and keep expiries short.
 
+### `toDreepUrl(url, { from, to })`
+
+Moving from R2 or Cloudflare Images with your bucket connected? Swap your image URLs over.
+The file's path and transform options stay the same, and `/cdn-cgi/image/` becomes `/_img/`:
+
+```ts
+import { toDreepUrl } from "dreep";
+
+toDreepUrl("https://images.example.com/cdn-cgi/image/width=400/products/1.jpg", {
+  from: "https://images.example.com",
+  to: "https://cdn.dreep.cloud/your-project",
+});
+// https://cdn.dreep.cloud/your-project/_img/width=400/products/1.jpg
+```
+
+URLs that don't start with `from` come back unchanged. No API key or client needed.
+
 ### Transform parameters
 
 Accepted by `url()`, `signedUrl()`, `upload()` and `confirmUpload()`:
