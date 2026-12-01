@@ -130,3 +130,7 @@ export const CANONICAL_PARAM_ORDER = [
 // options under /_img/, which works on Dreep's domain and on your own.
 export const CLOUDFLARE_IMAGE_SEGMENT = "/cdn-cgi/image/";
 export const DREEP_IMAGE_SEGMENT = "/_img/";
+
+// Marks the path segment of `toDreepUrl`'s `from` that holds a preset name,
+// as in `https://images.example.com/i/:preset`.
+export const PRESET_PLACEHOLDER = ":preset";

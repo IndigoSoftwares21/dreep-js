@@ -233,7 +233,7 @@ dreep.signedUrl(asset, { expiresIn: 900, transform: { width: 800 } });
 The link stops working at `exp`. Anyone holding it can fetch the asset until then — no
 API key needed — so treat a signed URL as a bearer token and keep expiries short.
 
-### `toDreepUrl(url, { from, to })`
+### `toDreepUrl(url, { from, to, presets?, transform? })`
 
 Moving from R2 or Cloudflare Images with your bucket connected? Swap your image URLs over.
 The file's path and transform options stay the same, and `/cdn-cgi/image/` becomes `/_img/`:
@@ -248,7 +248,21 @@ toDreepUrl("https://images.example.com/cdn-cgi/image/width=400/products/1.jpg", 
 // https://cdn.dreep.cloud/your-project/_img/width=400/products/1.jpg
 ```
 
-URLs that don't start with `from` come back unchanged. No API key or client needed.
+If your own image worker puts a size preset in the path, mark it with `:preset`. Presets
+listed in `presets` get those settings; any other becomes `?p=<name>`, for a Dreep preset
+with the same name:
+
+```ts
+toDreepUrl("https://r2.example.com/i/lightbox/events/1.jpg", {
+  from: "https://r2.example.com/i/:preset",
+  to: "https://images.example.com",
+  presets: { lightbox: { width: 1600, format: "webp" } },
+});
+// https://images.example.com/events/1.jpg?format=webp&width=1600
+```
+
+`transform` adds options to every converted URL; a preset's settings win where both set one.
+URLs that don't match `from` come back unchanged. No API key or client needed.
 
 ### Transform parameters
 
