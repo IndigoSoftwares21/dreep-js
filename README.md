@@ -255,11 +255,13 @@ with the same name:
 ```ts
 toDreepUrl("https://r2.example.com/i/lightbox/events/1.jpg", {
   from: "https://r2.example.com/i/:preset",
-  to: "https://images.example.com",
+  to: "https://cdn.dreep.cloud/your-project",
   presets: { lightbox: { width: 1600, format: "webp" } },
 });
-// https://images.example.com/events/1.jpg?format=webp&width=1600
+// https://cdn.dreep.cloud/your-project/events/1.jpg?format=webp&width=1600
 ```
+
+`to` is your **Images URL** from **Settings → Storage**, or your own domain if you've pointed one at Dreep.
 
 `transform` adds options to every converted URL; a preset's settings win where both set one.
 URLs that don't match `from` come back unchanged. No API key or client needed.
