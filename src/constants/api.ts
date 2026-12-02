@@ -76,3 +76,9 @@ export const BODY_FIELD = {
     ACCESS_CONTROL_TYPE: "accessControlType",
     DEFAULT_EXPIRY_SECONDS: "defaultExpirySeconds",
 } as const;
+
+/**
+ * First line of a connected-bucket link's signature payload. Keeps a bucket
+ * signature from ever being valid for an asset id, and vice versa.
+ */
+export const BUCKET_SIGNATURE_SCOPE = "bucket-path";

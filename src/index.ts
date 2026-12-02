@@ -14,7 +14,7 @@ export type { ToDreepUrlOptions } from "@/url/toDreepUrl";
 export type { ValidationIssue } from "@/errors/DreepError";
 export type { ExtractedText } from "@/resources/extractText";
 export type { AccessControlType, AssetStatus } from "@/constants/storage";
-export type { SignableAsset, UrlTarget } from "@/types/urlTarget";
+export type { BucketTarget, SignableAsset, UrlTarget } from "@/types/urlTarget";
 export type { UploadFile } from "@/types/upload";
 export type {
   Asset,

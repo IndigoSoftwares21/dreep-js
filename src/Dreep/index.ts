@@ -23,6 +23,7 @@ import removeBackground, {
 import upload, { type UploadParams } from "@/resources/upload";
 import buildAssetUrl from "@/url/buildAssetUrl";
 import buildSignedAssetUrl from "@/url/buildSignedAssetUrl";
+import buildSignedBucketUrl from "@/url/buildSignedBucketUrl";
 import assertServerRuntime from "@/utils/assertServerRuntime";
 import type {
   Asset,
@@ -37,7 +38,7 @@ import type { Folder, FolderListing } from "@/types/folder";
 import type { Preset } from "@/types/preset";
 import type { RequestFn } from "@/types/request";
 import type { TransformParams } from "@/types/transform";
-import type { SignableAsset, UrlTarget } from "@/types/urlTarget";
+import type { BucketTarget, SignableAsset, UrlTarget } from "@/types/urlTarget";
 import type { Usage } from "@/types/usage";
 
 /** Resources receive the request function from the client, never from callers. */
@@ -171,6 +172,25 @@ class Dreep {
   signedUrl(asset: SignableAsset, { expiresIn, transform }: SignedUrlOptions): string {
     return buildSignedAssetUrl({
       asset,
+      signingSecret: this.#signingSecret,
+      expiresIn,
+      transform,
+    });
+  }
+
+  /**
+   * A time-limited URL for a file in a connected bucket set to "Signed
+   * links". Requires `signingSecret` in the client config.
+   *
+   * @example
+   * dreep.signedBucketUrl(
+   *   { baseUrl: "https://images.acme.com", key: "products/1.heic" },
+   *   { expiresIn: 3600, transform: { width: 800, format: "webp" } },
+   * );
+   */
+  signedBucketUrl(target: BucketTarget, { expiresIn, transform }: SignedUrlOptions): string {
+    return buildSignedBucketUrl({
+      target,
       signingSecret: this.#signingSecret,
       expiresIn,
       transform,
