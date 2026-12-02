@@ -490,6 +490,103 @@ const { usage, limits } = await dreep.getUsage();
 console.log(`${usage.storageBytes} of ${limits.storageBytes} bytes used`);
 ```
 
+## Webhooks
+
+Dreep can POST events to your server when async work settles: an upload is ready, a
+conversion finishes, an import completes. Add an endpoint under **Developers → Webhooks**
+in the dashboard (Pro plan). See the [webhooks guide](https://docs.dreep.cloud/guides/webhooks)
+for the event list and payloads.
+
+### Verifying signatures
+
+Every delivery carries a `Dreep-Signature` header. `verifyWebhook()` checks it against the
+raw request body and your endpoint's secret (`whsec_…`, shown once when you add the
+endpoint), and returns the parsed event:
+
+```ts
+import { verifyWebhook } from "dreep";
+
+const event = verifyWebhook({
+  payload: rawBody, // string or Buffer, exactly as received
+  header: signatureHeader, // the Dreep-Signature header
+  secret: process.env.DREEP_WEBHOOK_SECRET,
+});
+
+if (event.type === "asset.ready") {
+  console.log(event.data.asset.url); // typed for this event
+}
+```
+
+It throws `DreepWebhookSignatureError` when the header is missing or malformed, the
+signature doesn't match, or the timestamp is more than five minutes from your server's
+clock. Respond `400` and ignore the body. Pass `toleranceSeconds` to change the window.
+
+**Pass the raw body, not parsed JSON.** The signature covers the exact bytes Dreep sent.
+Once a framework parses the body, `JSON.stringify` can't give those bytes back (key order,
+spacing and escaping can all differ), so the signature won't match.
+
+#### Express
+
+Use `express.raw()` on the webhook route so `req.body` stays a Buffer. Register it before
+any app-wide `express.json()`, or exclude this path from it.
+
+```ts
+import express from "express";
+import { DreepWebhookSignatureError, verifyWebhook, type DreepWebhookEvent } from "dreep";
+
+const app = express();
+
+app.post("/webhooks/dreep", express.raw({ type: "application/json" }), (req, res) => {
+  let event: DreepWebhookEvent;
+  try {
+    event = verifyWebhook({
+      payload: req.body,
+      header: req.get("Dreep-Signature"),
+      secret: process.env.DREEP_WEBHOOK_SECRET!,
+    });
+  } catch (error) {
+    if (error instanceof DreepWebhookSignatureError) {
+      return res.status(400).send(error.message);
+    }
+    throw error;
+  }
+
+  // Respond within 10 seconds; queue anything slow.
+  res.sendStatus(200);
+  void handleEvent(event);
+});
+```
+
+#### Next.js route handler
+
+```ts
+// app/webhooks/dreep/route.ts
+import { DreepWebhookSignatureError, verifyWebhook } from "dreep";
+
+export async function POST(request: Request) {
+  const payload = await request.text();
+
+  try {
+    const event = verifyWebhook({
+      payload,
+      header: request.headers.get("Dreep-Signature"),
+      secret: process.env.DREEP_WEBHOOK_SECRET!,
+    });
+
+    await queueEvent(event);
+    return new Response(null, { status: 200 });
+  } catch (error) {
+    if (error instanceof DreepWebhookSignatureError) {
+      return new Response(error.message, { status: 400 });
+    }
+    throw error;
+  }
+}
+```
+
+`event.id` is the same on every retry and resend of an event, and is also sent as the
+`Dreep-Event-Id` header. Store the ids you've handled and skip repeats.
+
 ## Errors
 
 Every failure throws a subclass of `DreepError`, carrying the HTTP status and the API's
@@ -511,14 +608,15 @@ try {
 }
 ```
 
-| Class                  | Status | Raised when                                                    |
-| ---------------------- | ------ | -------------------------------------------------------------- |
-| `DreepAuthError`       | 401    | Missing, malformed or revoked API key                          |
-| `DreepValidationError` | 400    | Invalid parameters — `error.validationErrors` lists each field |
-| `DreepNotFoundError`   | 404    | Unknown asset, folder or preset                                |
-| `DreepConflictError`   | 409    | Confirming an upload whose bytes haven't landed yet            |
-| `DreepLimitError`      | 402    | Plan limit reached — carries `featureKey`, `used`, `limit`     |
-| `DreepConnectionError` | —      | Network failure or timeout                                     |
+| Class                        | Status | Raised when                                                    |
+| ---------------------------- | ------ | -------------------------------------------------------------- |
+| `DreepAuthError`             | 401    | Missing, malformed or revoked API key                          |
+| `DreepValidationError`       | 400    | Invalid parameters — `error.validationErrors` lists each field |
+| `DreepNotFoundError`         | 404    | Unknown asset, folder or preset                                |
+| `DreepConflictError`         | 409    | Confirming an upload whose bytes haven't landed yet            |
+| `DreepLimitError`            | 402    | Plan limit reached — carries `featureKey`, `used`, `limit`     |
+| `DreepConnectionError`       | —      | Network failure or timeout                                     |
+| `DreepWebhookSignatureError` | —      | `verifyWebhook()` rejected a delivery — `error.code` says why  |
 
 Timeouts and 5xx responses on safe, idempotent requests are retried twice with
 exponential backoff. Uploads are never retried automatically.
