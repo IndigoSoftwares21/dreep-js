@@ -54,7 +54,7 @@ Create an API key in the **API Keys** page of your Dreep dashboard.
 ```ts
 const dreep = new Dreep({
   apiKey: process.env.DREEP_API_KEY, // required — "drp_live_…"
-  signingSecret: process.env.DREEP_SIGNING_SECRET, // optional — only for signedUrl()
+  signingSecret: process.env.DREEP_SIGNING_SECRET, // optional — only for signedUrl() and signedBucketUrl()
 });
 ```
 
@@ -232,6 +232,28 @@ dreep.signedUrl(asset, { expiresIn: 900, transform: { width: 800 } });
 
 The link stops working at `exp`. Anyone holding it can fetch the asset until then — no
 API key needed — so treat a signed URL as a bearer token and keep expiries short.
+
+### `dreep.signedBucketUrl({ baseUrl, key }, options)`
+
+For a connected bucket whose access is set to **Signed links** in the dashboard. Every
+file in that bucket then needs a signed link, on your custom domain and on
+`cdn.dreep.cloud`. `baseUrl` is where the bucket is served, and `key` is the file's key
+in the bucket (unencoded).
+
+```ts
+dreep.signedBucketUrl(
+  { baseUrl: "https://images.acme.com", key: "products/1.heic" },
+  { expiresIn: 3600, transform: { width: 800, format: "webp" } },
+);
+// https://images.acme.com/products/1.heic?exp=1774118400&format=webp&sig=…&width=800
+
+// Without a custom domain, use the project's Dreep path:
+dreep.signedBucketUrl({ baseUrl: "https://cdn.dreep.cloud/acme-a1b2c3", key: "products/1.heic" }, { expiresIn: 3600 });
+```
+
+The signature covers the file, the expiry and the transform, so a link can't be edited
+to fetch a different file or size. Build links on your server when you render the page;
+rotating the signing secret invalidates every link already issued.
 
 ### `toDreepUrl(url, { from, to, presets?, transform? })`
 
