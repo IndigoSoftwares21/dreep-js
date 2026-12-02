@@ -44,3 +44,25 @@ test("key order is fixed regardless of the order fields were given in", () => {
 
   assert.equal(JSON.stringify(one), JSON.stringify(two));
 });
+
+test("signs crop as the region object the API parses it into", () => {
+  const canonical = canonicalizeTransformParams({
+    transform: { crop: "10,20,300,200", width: 400, format: "webp" },
+  });
+
+  assert.equal(
+    JSON.stringify(canonical),
+    '{"format":"webp","width":512,"crop":{"left":10,"top":20,"width":300,"height":200}}',
+  );
+});
+
+test("puts crop after radius, matching the API", () => {
+  const canonical = canonicalizeTransformParams({
+    transform: { crop: "0,0,50,50", radius: "max" },
+  });
+
+  assert.equal(
+    JSON.stringify(canonical),
+    '{"radius":"max","crop":{"left":0,"top":0,"width":50,"height":50}}',
+  );
+});

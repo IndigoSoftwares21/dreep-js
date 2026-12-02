@@ -26,3 +26,8 @@ export type {
   VideoFormat,
 } from "@/types/transform";
 export type { Usage } from "@/types/usage";
+export type {
+  DreepWebhookEvent,
+  WebhookAsset,
+  WebhookEventDataMap,
+} from "@/types/webhook";

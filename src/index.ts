@@ -1,5 +1,8 @@
 export { default as Dreep } from "@/Dreep";
 export { default as toDreepUrl } from "@/url/toDreepUrl";
+export { default as verifyWebhook } from "@/webhooks/verifyWebhook";
+export { WEBHOOK_EVENT, WEBHOOK_HEADER } from "@/constants/webhooks";
+export { WEBHOOK_ERROR_CODE } from "@/constants/errors";
 
 export { default as DreepError } from "@/errors/DreepError";
 export { default as DreepAuthError } from "@/errors/DreepAuthError";
@@ -8,9 +11,12 @@ export { default as DreepConnectionError } from "@/errors/DreepConnectionError";
 export { default as DreepLimitError } from "@/errors/DreepLimitError";
 export { default as DreepNotFoundError } from "@/errors/DreepNotFoundError";
 export { default as DreepValidationError } from "@/errors/DreepValidationError";
+export { default as DreepWebhookSignatureError } from "@/errors/DreepWebhookSignatureError";
 
 export type { SignedUrlOptions } from "@/Dreep";
 export type { ToDreepUrlOptions } from "@/url/toDreepUrl";
+export type { VerifyWebhookParams } from "@/webhooks/verifyWebhook";
+export type { WebhookEventType } from "@/constants/webhooks";
 export type { ValidationIssue } from "@/errors/DreepError";
 export type { ExtractedText } from "@/resources/extractText";
 export type { AccessControlType, AssetStatus } from "@/constants/storage";
@@ -38,4 +44,7 @@ export type {
   Radius,
   Rotate,
   VideoCodec,
+  DreepWebhookEvent,
+  WebhookAsset,
+  WebhookEventDataMap,
 } from "@/types";
