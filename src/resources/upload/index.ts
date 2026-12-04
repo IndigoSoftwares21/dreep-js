@@ -17,6 +17,10 @@ export interface UploadParams extends ResourceParams, FolderTarget {
     transform?: TransformParams | undefined;
     /** A saved preset, applied instead of individual transform fields. */
     presetKey?: string | undefined;
+    /** Tag the image in the background once it's stored. Charged per image. */
+    autoTag?: boolean | undefined;
+    /** Index the image for similar and text search once it's stored. Charged per image. */
+    autoIndex?: boolean | undefined;
 }
 
 /**
@@ -36,6 +40,8 @@ const upload = ({
     autoCreateFolders,
     transform,
     presetKey,
+    autoTag,
+    autoIndex,
     signal,
 }: UploadParams): Promise<Asset> =>
     buildFormData({
@@ -50,6 +56,8 @@ const upload = ({
             // The upload endpoint reads a preset from `p`, the same name the
             // fetch endpoint uses — not the `presetKey` that presign takes.
             [QUERY_PARAM.PRESET]: presetKey ?? transform?.preset,
+            [BODY_FIELD.AUTO_TAG]: autoTag,
+            [BODY_FIELD.AUTO_INDEX]: autoIndex,
         },
     }).then((formData) =>
         request<Asset>({
