@@ -791,12 +791,15 @@ DREEP_API_URL=http://localhost:6969 npm run test:integration
 ### Releasing
 
 Publishing is done from CI with npm provenance, so the tarball is cryptographically
-linked to the commit that built it:
+linked to the commit that built it. Every merge to `main` runs the publish workflow,
+but it only publishes when the version in `package.json` isn't on npm yet. So a
+release is a version bump in a PR:
 
 ```bash
-npm version minor
-git push --follow-tags     # the tag triggers the publish workflow
+npm version minor --no-git-tag-version   # updates package.json and package-lock.json
 ```
+
+Merging that PR publishes the package and pushes the release tag.
 
 > **`1.0.0` can never be published.** That version was published and unpublished under
 > this package name in 2021, and npm permanently reserves used version numbers. The

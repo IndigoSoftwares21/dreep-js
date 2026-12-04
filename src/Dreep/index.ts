@@ -192,12 +192,12 @@ class Dreep {
     return indexMedia({ ...params, request: this.#request });
   }
 
-  /** The indexed images that look most like this one, best first. Free. */
+  /** The indexed images that look most like this one, best first. Searching is free. */
   findSimilarMedia(params: Public<FindSimilarMediaParams>): Promise<SearchResult[]> {
     return findSimilarMedia({ ...params, request: this.#request });
   }
 
-  /** Finds indexed images by a text description, best first. Free. */
+  /** Finds indexed images by a text description, best first. Searching is free. */
   searchMedia(params: Public<SearchMediaParams>): Promise<SearchResult[]> {
     return searchMedia({ ...params, request: this.#request });
   }
