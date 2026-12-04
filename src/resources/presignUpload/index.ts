@@ -16,6 +16,8 @@ export interface PresignUploadParams extends ResourceParams, FolderTarget {
     contentHash?: string | undefined;
     /** Tag the image in the background once the upload is confirmed. Charged per image. */
     autoTag?: boolean | undefined;
+    /** Index the image for search once the upload is confirmed. Charged per image. */
+    autoIndex?: boolean | undefined;
 }
 
 /**
@@ -41,6 +43,7 @@ const presignUpload = ({
     presetKey,
     contentHash,
     autoTag,
+    autoIndex,
     signal,
 }: PresignUploadParams): Promise<PresignedUpload> =>
     request<PresignedUpload>({
@@ -58,6 +61,7 @@ const presignUpload = ({
             [BODY_FIELD.PRESET_KEY]: presetKey,
             [BODY_FIELD.CONTENT_HASH]: contentHash,
             [BODY_FIELD.AUTO_TAG]: autoTag,
+            [BODY_FIELD.AUTO_INDEX]: autoIndex,
         },
         signal,
     });

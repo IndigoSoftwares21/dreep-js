@@ -4,6 +4,7 @@ export { default as verifyWebhook } from "@/webhooks/verifyWebhook";
 export { WEBHOOK_EVENT, WEBHOOK_HEADER } from "@/constants/webhooks";
 export { WEBHOOK_ERROR_CODE } from "@/constants/errors";
 export { TAG_MATCH, TAG_SOURCE, TAG_STATUS } from "@/constants/tags";
+export { INDEX_STATUS } from "@/constants/search";
 
 export { default as DreepError } from "@/errors/DreepError";
 export { default as DreepAuthError } from "@/errors/DreepAuthError";
@@ -22,6 +23,7 @@ export type { ValidationIssue } from "@/errors/DreepError";
 export type { ExtractedText } from "@/resources/extractText";
 export type { AccessControlType, AssetStatus } from "@/constants/storage";
 export type { TagMatch, TagSource, TagStatus } from "@/constants/tags";
+export type { IndexStatus } from "@/constants/search";
 export type { BucketTarget, SignableAsset, UrlTarget } from "@/types/urlTarget";
 export type { UploadFile } from "@/types/upload";
 export type {
@@ -56,4 +58,7 @@ export type {
   TaggedImage,
   TaggedMedia,
   TagListing,
+  IndexedMedia,
+  SearchListing,
+  SearchResult,
 } from "@/types";

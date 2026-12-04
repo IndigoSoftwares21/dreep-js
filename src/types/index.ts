@@ -20,6 +20,7 @@ export type {
   TaggedMedia,
   TagListing,
 } from "@/types/tag";
+export type { IndexedMedia, SearchListing, SearchResult } from "@/types/search";
 export type {
   AudioFormat,
   DocumentFormat,

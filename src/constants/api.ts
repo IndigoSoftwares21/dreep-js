@@ -9,6 +9,7 @@ export const API_PATH = {
     UPLOAD: "/upload",
     UPLOAD_PRESIGN: "/upload/presign",
     MEDIA: "/media",
+    MEDIA_SEARCH: "/media/search",
     FOLDERS: "/folders",
     PRESETS: "/presets",
     OCR: "/ocr",
@@ -24,6 +25,8 @@ export const buildApiPath = {
     uploadConfirm: (id: string): string => `${API_PATH.UPLOAD}/${id}/confirm`,
     mediaById: (id: string): string => `${API_PATH.MEDIA}/${id}`,
     mediaTags: (id: string): string => `${API_PATH.MEDIA}/${id}/tags`,
+    mediaIndex: (id: string): string => `${API_PATH.MEDIA}/${id}/index`,
+    mediaSimilar: (id: string): string => `${API_PATH.MEDIA}/${id}/similar`,
     presetById: (id: string): string => `${API_PATH.PRESETS}/${id}`,
 } as const;
 
@@ -60,6 +63,7 @@ export const QUERY_PARAM = {
     TAGS: "tags",
     MATCH: "match",
     SEARCH: "q",
+    MIN_SCORE: "minScore",
 } as const;
 
 /** Multipart and JSON body field names that aren't transform parameters. */
@@ -82,6 +86,7 @@ export const BODY_FIELD = {
     ACCESS_CONTROL_TYPE: "accessControlType",
     DEFAULT_EXPIRY_SECONDS: "defaultExpirySeconds",
     AUTO_TAG: "autoTag",
+    AUTO_INDEX: "autoIndex",
     TAGS: "tags",
     MIN_CONFIDENCE: "minConfidence",
 } as const;

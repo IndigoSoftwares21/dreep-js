@@ -1,5 +1,6 @@
 import type { AssetStatus } from "@/constants/storage";
 import type { TagStatus } from "@/constants/tags";
+import type { IndexStatus } from "@/constants/search";
 
 /**
  * A stored asset, as returned by upload, confirmUpload and removeBackground.
@@ -28,6 +29,8 @@ export interface Asset {
   createdAt: string;
   /** Set when the upload asked for autoTag and the asset is an image. */
   tagStatus?: TagStatus;
+  /** Set when the upload asked for autoIndex and the asset is an image. */
+  indexStatus?: IndexStatus;
 }
 
 /** The cutout returned by removeBackground. */
@@ -85,4 +88,6 @@ export interface PresignedUpload {
   alreadyExists: boolean;
   /** `pending` when the upload asked for autoTag and the file is an image. */
   tagStatus?: TagStatus;
+  /** `pending` when the upload asked for autoIndex and the file is an image. */
+  indexStatus?: IndexStatus;
 }

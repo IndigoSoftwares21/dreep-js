@@ -501,6 +501,30 @@ Only images carry tags, so a tag search never returns files.
 const { tags } = await dreep.tagImage({ file, minConfidence: 80 });
 ```
 
+## Similar images and text search
+
+Index an image once and you can find images that look like it, or find images by
+describing them in plain words, with no tags needed. Indexing is charged per image at
+your plan's usage rate; indexing the same image again and searching are free.
+
+```ts
+// Index uploads as they arrive (or call indexMedia for images already stored)
+const asset = await dreep.upload({ file, autoIndex: true });
+asset.indexStatus; // "pending", then "done"
+await dreep.indexMedia({ id: existing.id });
+
+// Images that look like this one, best first (the image itself isn't returned)
+const lookalikes = await dreep.findSimilarMedia({ id: asset.id, limit: 8 });
+
+// Images matching a description
+const results = await dreep.searchMedia({ query: "red sneakers on a white background" });
+results[0].score; // 0.31
+```
+
+Only indexed images can match. Each result is a media item plus a `score` up to 1.
+Similar images usually score 0.8 and up, while text matches score much lower (usually
+0.2 to 0.35), so pick `minScore` for each separately.
+
 ## Document conversion
 
 Word, Excel and PowerPoint files convert to PDF or another format in the same family,
