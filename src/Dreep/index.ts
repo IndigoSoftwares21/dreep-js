@@ -11,15 +11,20 @@ import extractText, {
   type ExtractedText,
   type ExtractTextParams,
 } from "@/resources/extractText";
+import getMediaTags, { type GetMediaTagsParams } from "@/resources/getMediaTags";
 import getUsage from "@/resources/getUsage";
 import listAllMedia, { type ListAllMediaParams } from "@/resources/listAllMedia";
 import listFolders, { type ListFoldersParams } from "@/resources/listFolders";
 import listMedia, { type ListMediaParams } from "@/resources/listMedia";
 import listPresets from "@/resources/listPresets";
+import listTags, { type ListTagsParams } from "@/resources/listTags";
 import presignUpload, { type PresignUploadParams } from "@/resources/presignUpload";
 import removeBackground, {
   type RemoveBackgroundParams,
 } from "@/resources/removeBackground";
+import setMediaTags, { type SetMediaTagsParams } from "@/resources/setMediaTags";
+import tagImage, { type TagImageParams } from "@/resources/tagImage";
+import tagMedia, { type TagMediaParams } from "@/resources/tagMedia";
 import upload, { type UploadParams } from "@/resources/upload";
 import buildAssetUrl from "@/url/buildAssetUrl";
 import buildSignedAssetUrl from "@/url/buildSignedAssetUrl";
@@ -36,6 +41,7 @@ import type { DreepConfig } from "@/types/config";
 import type { ConvertedDocument } from "@/types/document";
 import type { Folder, FolderListing } from "@/types/folder";
 import type { Preset } from "@/types/preset";
+import type { MediaTags, SavedTag, TagCount, TaggedImage, TaggedMedia } from "@/types/tag";
 import type { RequestFn } from "@/types/request";
 import type { TransformParams } from "@/types/transform";
 import type { BucketTarget, SignableAsset, UrlTarget } from "@/types/urlTarget";
@@ -150,6 +156,31 @@ class Dreep {
   /** Runs OCR over an image or PDF. */
   extractText(params: Public<ExtractTextParams>): Promise<ExtractedText> {
     return extractText({ ...params, request: this.#request });
+  }
+
+  /** Tags an image without storing it. Charged per image. */
+  tagImage(params: Public<TagImageParams>): Promise<TaggedImage> {
+    return tagImage({ ...params, request: this.#request });
+  }
+
+  /** Tags a stored image now and saves the tags on it. Charged per image. */
+  tagMedia(params: Public<TagMediaParams>): Promise<TaggedMedia> {
+    return tagMedia({ ...params, request: this.#request });
+  }
+
+  /** A stored image's saved tags, and whether background tagging is done. */
+  getMediaTags(params: Public<GetMediaTagsParams>): Promise<MediaTags> {
+    return getMediaTags({ ...params, request: this.#request });
+  }
+
+  /** Replaces a stored image's tags with your own list. Free. */
+  setMediaTags(params: Public<SetMediaTagsParams>): Promise<SavedTag[]> {
+    return setMediaTags({ ...params, request: this.#request });
+  }
+
+  /** The project's tags with image counts, most used first. */
+  listTags(params: Public<ListTagsParams> = {}): Promise<TagCount[]> {
+    return listTags({ ...params, request: this.#request });
   }
 
   /** Storage consumed, and how many images, files and folders the project holds. */

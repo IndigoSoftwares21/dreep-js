@@ -12,6 +12,15 @@ export type { Folder, FolderListing } from "@/types/folder";
 export type { Preset } from "@/types/preset";
 export type { QueryParams, RequestFn, RequestOptions } from "@/types/request";
 export type {
+  ImageTag,
+  MediaTags,
+  SavedTag,
+  TagCount,
+  TaggedImage,
+  TaggedMedia,
+  TagListing,
+} from "@/types/tag";
+export type {
   AudioFormat,
   DocumentFormat,
   Fit,

@@ -3,6 +3,7 @@ export { default as toDreepUrl } from "@/url/toDreepUrl";
 export { default as verifyWebhook } from "@/webhooks/verifyWebhook";
 export { WEBHOOK_EVENT, WEBHOOK_HEADER } from "@/constants/webhooks";
 export { WEBHOOK_ERROR_CODE } from "@/constants/errors";
+export { TAG_MATCH, TAG_SOURCE, TAG_STATUS } from "@/constants/tags";
 
 export { default as DreepError } from "@/errors/DreepError";
 export { default as DreepAuthError } from "@/errors/DreepAuthError";
@@ -20,6 +21,7 @@ export type { WebhookEventType } from "@/constants/webhooks";
 export type { ValidationIssue } from "@/errors/DreepError";
 export type { ExtractedText } from "@/resources/extractText";
 export type { AccessControlType, AssetStatus } from "@/constants/storage";
+export type { TagMatch, TagSource, TagStatus } from "@/constants/tags";
 export type { BucketTarget, SignableAsset, UrlTarget } from "@/types/urlTarget";
 export type { UploadFile } from "@/types/upload";
 export type {
@@ -47,4 +49,11 @@ export type {
   DreepWebhookEvent,
   WebhookAsset,
   WebhookEventDataMap,
+  ImageTag,
+  MediaTags,
+  SavedTag,
+  TagCount,
+  TaggedImage,
+  TaggedMedia,
+  TagListing,
 } from "@/types";

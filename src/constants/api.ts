@@ -14,6 +14,8 @@ export const API_PATH = {
     OCR: "/ocr",
     BG_REMOVE: "/bg-remove",
     CONVERT: "/convert",
+    IMAGE_TAGGING: "/image-tagging",
+    TAGS: "/tags",
     USAGE: "/usage",
 } as const;
 
@@ -21,6 +23,7 @@ export const API_PATH = {
 export const buildApiPath = {
     uploadConfirm: (id: string): string => `${API_PATH.UPLOAD}/${id}/confirm`,
     mediaById: (id: string): string => `${API_PATH.MEDIA}/${id}`,
+    mediaTags: (id: string): string => `${API_PATH.MEDIA}/${id}/tags`,
     presetById: (id: string): string => `${API_PATH.PRESETS}/${id}`,
 } as const;
 
@@ -54,6 +57,9 @@ export const QUERY_PARAM = {
     FOLDER: "folder",
     FOLDER_ID: "folderId",
     RECURSIVE: "recursive",
+    TAGS: "tags",
+    MATCH: "match",
+    SEARCH: "q",
 } as const;
 
 /** Multipart and JSON body field names that aren't transform parameters. */
@@ -75,6 +81,9 @@ export const BODY_FIELD = {
     PARENT_PATH: "parentPath",
     ACCESS_CONTROL_TYPE: "accessControlType",
     DEFAULT_EXPIRY_SECONDS: "defaultExpirySeconds",
+    AUTO_TAG: "autoTag",
+    TAGS: "tags",
+    MIN_CONFIDENCE: "minConfidence",
 } as const;
 
 /**

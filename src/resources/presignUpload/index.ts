@@ -14,6 +14,8 @@ export interface PresignUploadParams extends ResourceParams, FolderTarget {
     presetKey?: string | undefined;
     /** SHA-256 of the file — lets Dreep skip content it already stores. */
     contentHash?: string | undefined;
+    /** Tag the image in the background once the upload is confirmed. Charged per image. */
+    autoTag?: boolean | undefined;
 }
 
 /**
@@ -38,6 +40,7 @@ const presignUpload = ({
     format,
     presetKey,
     contentHash,
+    autoTag,
     signal,
 }: PresignUploadParams): Promise<PresignedUpload> =>
     request<PresignedUpload>({
@@ -54,6 +57,7 @@ const presignUpload = ({
             format,
             [BODY_FIELD.PRESET_KEY]: presetKey,
             [BODY_FIELD.CONTENT_HASH]: contentHash,
+            [BODY_FIELD.AUTO_TAG]: autoTag,
         },
         signal,
     });

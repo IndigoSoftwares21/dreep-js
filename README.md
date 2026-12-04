@@ -6,14 +6,14 @@
  ██████╔╝██║  ██║███████╗███████╗██║
  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝
 
- media storage · transforms · ocr · background removal
+ media storage · transforms · ocr · background removal · image tags
 
  $ npm install dreep
 ```
 
 # dreep
 
-The official Node.js SDK for [Dreep](https://dreep.cloud) — media storage, image and video transformation, document conversion, OCR, and background removal.
+The official Node.js SDK for [Dreep](https://dreep.cloud) — media storage, image and video transformation, document conversion, OCR, background removal and image tagging.
 
 - **Zero dependencies.** Built on native `fetch` and `node:crypto`.
 - **Fully typed.** Written in TypeScript, ships `.d.ts` — every transform parameter is autocompleted and checked.
@@ -436,6 +436,69 @@ of background colours as ordinary transforms:
 ```ts
 dreep.url(asset, { bg: "ffffff" });
 dreep.url(asset, { bg: "000000" });
+```
+
+## Image tags and search
+
+Dreep can say what's in an image ("sneaker", "red", "outdoors") and save those tags on
+it, so you can search your media by what it shows. Tagging an image is charged per image
+at your plan's usage rate; tagging the same image again, reading tags, setting your own
+tags and searching are free.
+
+### Tag images as they're uploaded
+
+```ts
+const asset = await dreep.upload({ file, folder: "products", autoTag: true });
+asset.tagStatus; // "pending" — tagging happens in the background
+
+// Presigned uploads too: tagging starts once the upload is confirmed
+const upload = await dreep.presignUpload({ contentType, sizeBytes, autoTag: true });
+```
+
+`tagStatus` moves from `pending` to `done`, or to `failed`, or to `skipped` when the
+account had no credit left for tagging. The upload itself always succeeds.
+
+### Tag an image that's already stored
+
+```ts
+const { tags } = await dreep.tagMedia({ id: asset.id });
+// [{ name: "sneaker", confidence: 98.2, source: "ai" }, …]
+```
+
+### Read and set tags
+
+```ts
+const { tagStatus, tags } = await dreep.getMediaTags({ id: asset.id });
+
+// Replace the image's tags with your own list (an empty list removes them all)
+await dreep.setMediaTags({ id: asset.id, tags: ["red shoe", "summer sale"] });
+```
+
+Tags are stored lowercase and may use letters, numbers, spaces and hyphens, up to 50 per
+image. Re-tagging only replaces Dreep's own tags; tags you set are kept.
+
+### Search by tag
+
+```ts
+// Images carrying every tag
+const { assets } = await dreep.listMedia({ tags: ["dog", "beach"] });
+
+// Images carrying any of them
+const { assets } = await dreep.listMedia({ tags: ["dog", "cat"], match: "any" });
+
+assets[0].tags; // ["dog", "beach", "sand", …]
+
+// Every tag in the project, most used first — handy for filters and autocomplete
+const tags = await dreep.listTags({ search: "sne" });
+// [{ name: "sneaker", imageCount: 12 }, …]
+```
+
+Only images carry tags, so a tag search never returns files.
+
+### Tag an image without storing it
+
+```ts
+const { tags } = await dreep.tagImage({ file, minConfidence: 80 });
 ```
 
 ## Document conversion
