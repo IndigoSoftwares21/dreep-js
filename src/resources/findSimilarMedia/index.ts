@@ -15,7 +15,8 @@ export interface FindSimilarMediaParams extends ResourceParams {
 
 /**
  * The project's indexed images that look most like this one, best first.
- * Free. The image must be indexed first.
+ * The image must be indexed first. Searching is free; indexing is charged
+ * per image.
  *
  * @example
  * const matches = await findSimilarMedia({ request, id: asset.id, limit: 8 });

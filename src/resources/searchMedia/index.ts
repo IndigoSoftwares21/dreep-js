@@ -15,7 +15,8 @@ export interface SearchMediaParams extends ResourceParams {
 
 /**
  * Finds the project's indexed images by a text description, best first.
- * Free. Works without tags; only indexed images can match.
+ * Works without tags; only indexed images can match. Searching is free;
+ * indexing is charged per image.
  *
  * @example
  * const results = await searchMedia({ request, query: "dog on a beach" });
