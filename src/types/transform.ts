@@ -1,5 +1,6 @@
 import type {
   AUDIO_FORMAT,
+  CUTOUT_FORMAT,
   DOCUMENT_FORMAT,
   FIT,
   GRAVITY,
@@ -12,6 +13,7 @@ import type {
 } from "@/constants/transform";
 
 export type ImageFormat = (typeof IMAGE_FORMAT)[keyof typeof IMAGE_FORMAT];
+export type CutoutFormat = (typeof CUTOUT_FORMAT)[keyof typeof CUTOUT_FORMAT];
 export type VideoFormat = (typeof VIDEO_FORMAT)[keyof typeof VIDEO_FORMAT];
 export type AudioFormat = (typeof AUDIO_FORMAT)[keyof typeof AUDIO_FORMAT];
 export type TextFormat = (typeof TEXT_FORMAT)[keyof typeof TEXT_FORMAT];

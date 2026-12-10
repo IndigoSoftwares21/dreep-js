@@ -430,6 +430,9 @@ Returns a cutout of the subject with a transparent background, stored as a new a
 const asset = await dreep.removeBackground({ file, folder: "products" });
 ```
 
+It's saved as PNG unless you pass `format: "webp"`, which is smaller and also keeps the
+transparency.
+
 The alpha channel is preserved rather than flattened, so one removal serves any number
 of background colours as ordinary transforms:
 
