@@ -56,7 +56,10 @@ const presignUpload = ({
             [BODY_FIELD.FOLDER]: folder,
             [BODY_FIELD.KEY]: key,
             [BODY_FIELD.FOLDER_ID]: folderId,
-            [BODY_FIELD.AUTO_CREATE_FOLDERS]: autoCreateFolders,
+            // The API reads this flag as the string "true" or "false", even
+            // in a JSON body, and rejects a boolean.
+            [BODY_FIELD.AUTO_CREATE_FOLDERS]:
+                autoCreateFolders === undefined ? undefined : String(autoCreateFolders),
             format,
             [BODY_FIELD.PRESET_KEY]: presetKey,
             [BODY_FIELD.CONTENT_HASH]: contentHash,
