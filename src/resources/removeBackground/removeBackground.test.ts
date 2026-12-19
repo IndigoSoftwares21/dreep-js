@@ -18,3 +18,17 @@ test("returns the cutout, not the { asset } wrapper the API sends", async () => 
   assert.equal(sent[0]?.path, API_PATH.BG_REMOVE);
   assert.deepEqual(cutout, CUTOUT);
 });
+
+test("sends format when given, and leaves it out otherwise", async () => {
+  const sent: RequestOptions[] = [];
+  const request = (async (options: RequestOptions) => {
+    sent.push(options);
+    return { asset: CUTOUT } as never;
+  }) as never;
+
+  await removeBackground({ request, file: new Blob(["x"]), format: "webp" });
+  await removeBackground({ request, file: new Blob(["x"]) });
+
+  assert.equal(sent[0]?.formData?.get("format"), "webp");
+  assert.equal(sent[1]?.formData?.get("format"), null);
+});

@@ -70,6 +70,7 @@ export const QUERY_PARAM = {
 export const BODY_FIELD = {
     FILE: "file",
     FILENAME: "filename",
+    FORMAT: "format",
     KEY: "key",
     FOLDER: "folder",
     FOLDER_ID: "folderId",

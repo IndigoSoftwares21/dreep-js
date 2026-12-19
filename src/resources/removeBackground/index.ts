@@ -3,11 +3,14 @@ import { HTTP_METHOD } from "@/constants/http";
 import buildFormData from "@/utils/buildFormData";
 import type { BackgroundRemovedAsset } from "@/types/asset";
 import type { FolderTarget, ResourceParams } from "@/types/resource";
+import type { CutoutFormat } from "@/types/transform";
 import type { UploadFile } from "@/types/upload";
 
 export interface RemoveBackgroundParams extends ResourceParams, FolderTarget {
   file: UploadFile;
   filename?: string | undefined;
+  /** `png` (default) or `webp`. Both keep the transparency; webp is smaller. */
+  format?: CutoutFormat | undefined;
 }
 
 /**
@@ -23,6 +26,7 @@ const removeBackground = ({
   request,
   file,
   filename,
+  format,
   folder,
   folderId,
   autoCreateFolders,
@@ -32,6 +36,7 @@ const removeBackground = ({
     file,
     filename,
     fields: {
+      [BODY_FIELD.FORMAT]: format,
       [BODY_FIELD.FOLDER]: folder,
       [BODY_FIELD.FOLDER_ID]: folderId,
       [BODY_FIELD.AUTO_CREATE_FOLDERS]: autoCreateFolders,

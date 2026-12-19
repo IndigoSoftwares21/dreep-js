@@ -9,6 +9,12 @@ export const IMAGE_FORMAT = {
     HEIF: "heif",
 } as const;
 
+/** Formats a background-removed cutout can be saved as: both keep the alpha channel. */
+export const CUTOUT_FORMAT = {
+    PNG: "png",
+    WEBP: "webp",
+} as const;
+
 export const VIDEO_FORMAT = {
     MP4: "mp4",
     WEBM: "webm",
