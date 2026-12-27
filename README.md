@@ -139,6 +139,22 @@ const thumb = await dreep.upload({ file, presetKey: "thumbnail" });
 
 This counts against your plan's monthly transformation quota.
 
+### Upload an image from a link
+
+Dreep downloads the image and stores it, so the bytes never pass through your server:
+
+```ts
+const asset = await dreep.uploadFromUrl({
+  url: "https://example.com/cat.jpg",
+  folder: "pets",
+  transform: { width: 800, format: "webp" },
+});
+```
+
+The link has to be public and point straight at an image of up to 25 MB and 100 megapixels.
+It takes the same `folder`, `key`, `folderId`, `transform`, `presetKey`, `autoTag` and
+`autoIndex` options as `upload()`.
+
 ### Browser and large file uploads (presigned)
 
 The bytes go straight to storage and never pass through the Dreep API. Three steps:
@@ -713,7 +729,7 @@ exponential backoff. Uploads are never retried automatically.
 
 ## Cancelling and timeouts
 
-Requests time out after 30 seconds. Uploads don't — a large file can legitimately take
+Requests time out after 30 seconds, or 60 for `uploadFromUrl()`. File uploads don't — a large file can legitimately take
 minutes — so pass a `signal` when you want to bound one:
 
 ```ts

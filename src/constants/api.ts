@@ -8,6 +8,7 @@ export const API_PREFIX = "/api/v1";
 export const API_PATH = {
     UPLOAD: "/upload",
     UPLOAD_PRESIGN: "/upload/presign",
+    UPLOAD_FROM_URL: "/upload/from-url",
     MEDIA: "/media",
     MEDIA_SEARCH: "/media/search",
     FOLDERS: "/folders",
@@ -70,6 +71,7 @@ export const QUERY_PARAM = {
 export const BODY_FIELD = {
     FILE: "file",
     FILENAME: "filename",
+    URL: "url",
     FORMAT: "format",
     KEY: "key",
     FOLDER: "folder",

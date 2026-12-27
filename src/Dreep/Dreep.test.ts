@@ -41,6 +41,7 @@ test("exposes every documented method", () => {
 
   const expected = [
     "upload",
+    "uploadFromUrl",
     "presignUpload",
     "confirmUpload",
     "listMedia",
