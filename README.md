@@ -62,7 +62,8 @@ const dreep = new Dreep({
 > It must never appear in browser or mobile app code. To upload from a browser,
 > use the [presigned upload](#browser-and-large-file-uploads-presigned) flow, where your
 > backend hands the client a short-lived URL and the key never leaves your server.
-> The SDK throws on construction if it detects a browser environment.
+> The SDK throws on construction if it detects a browser environment. Only `uploadFile()`
+> from `dreep/browser` is meant to run in a page, and it never needs the key.
 
 ## Uploading
 
@@ -168,14 +169,37 @@ const upload = await dreep.presignUpload({
   folder: "uploads/2026",
 });
 
-// 2. Anywhere — PUT the bytes to upload.uploadUrl
-await fetch(upload.uploadUrl, { method: "PUT", body: file });
+// 2. In the browser — send the file, with progress
+import { uploadFile } from "dreep/browser";
+await uploadFile({ uploadUrl: upload.uploadUrl, file, onProgress: setProgress });
 
 // 3. On your server — finalize
-const asset = await dreep.confirmUpload(upload.id);
+const asset = await dreep.confirmUpload({ id: upload.id });
 ```
 
 Until `confirm` is called the asset stays `pending` and is excluded from media listings.
+
+**`uploadFile()` options.** Import it from `dreep/browser`, not `dreep`:
+
+```ts
+const controller = new AbortController();
+
+await uploadFile({
+  uploadUrl, // from presignUpload()
+  file, // a File from an input or drop, or any Blob
+  contentType: "video/mp4", // optional — defaults to file.type, must match the presigned one
+  onProgress: (percent) => setProgress(percent), // whole numbers, 0 to 100
+  signal: controller.signal, // controller.abort() cancels the upload
+});
+```
+
+- Files over 50 MB go up in 10 MB parts, four at a time.
+- Network failures, stalled connections, 429s and 5xx responses are retried up to three times.
+- Progress never goes backwards, and reaches 100 only once Dreep has accepted the file.
+- Failures throw a `DreepError`. `dreep/browser` exports it with `DreepConnectionError`,
+  `DreepNotFoundError` and `DreepValidationError`.
+
+Outside a browser, or without the SDK, a plain `PUT` of the bytes to `uploadUrl` works too.
 
 **Skipping duplicate uploads.** Pass the file's SHA-256 as `contentHash` and Dreep will
 tell you if it already stores that content. When it does, `uploadUrl` is absent and you
@@ -185,16 +209,17 @@ can go straight to confirm:
 const upload = await dreep.presignUpload({ …, contentHash });
 
 if (!upload.alreadyExists) {
-  await fetch(upload.uploadUrl!, { method: "PUT", body: file });
+  await uploadFile({ uploadUrl: upload.uploadUrl!, file }); // in the browser
 }
 
-const asset = await dreep.confirmUpload(upload.id);
+const asset = await dreep.confirmUpload({ id: upload.id });
 ```
 
 `confirm` also accepts a transform, applied before the asset goes `ready`:
 
 ```ts
-const asset = await dreep.confirmUpload(upload.id, {
+const asset = await dreep.confirmUpload({
+  id: upload.id,
   transform: { width: 1200, format: "webp" },
 });
 ```
@@ -725,7 +750,8 @@ try {
 | `DreepWebhookSignatureError` | —      | `verifyWebhook()` rejected a delivery — `error.code` says why  |
 
 Timeouts and 5xx responses on safe, idempotent requests are retried twice with
-exponential backoff. Uploads are never retried automatically.
+exponential backoff. Uploads are never retried automatically, except by `uploadFile()` in the
+browser, where sending the same bytes again is safe.
 
 ## Cancelling and timeouts
 
