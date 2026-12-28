@@ -1,6 +1,12 @@
 /** How long a JSON request waits before aborting. Uploads are exempt — see withTimeoutSignal. */
 export const REQUEST_TIMEOUT_MS = 30_000;
 
+/**
+ * For uploads from a link: Dreep downloads the image before it answers, so
+ * giving up sooner could abandon an upload that still completes.
+ */
+export const UPLOAD_FROM_URL_TIMEOUT_MS = 60_000;
+
 /** Retries after the initial attempt, for idempotent requests only. */
 export const RETRY_ATTEMPTS = 2;
 

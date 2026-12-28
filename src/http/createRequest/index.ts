@@ -28,6 +28,7 @@ const createRequest = ({ apiKey }: CreateRequestParams): RequestFn => {
     body,
     formData,
     signal,
+    timeoutMs = formData === undefined ? REQUEST_TIMEOUT_MS : undefined,
   }: RequestOptions): Promise<TResponse> => {
     const url = `${resolveApiUrl()}${API_PREFIX}${path}${buildQueryString({
       params: query ?? {},
@@ -35,10 +36,7 @@ const createRequest = ({ apiKey }: CreateRequestParams): RequestFn => {
 
     // Uploads get no default timeout — a large file legitimately takes
     // longer than any number we could pick. Callers bound them with `signal`.
-    const timeout = withTimeoutSignal({
-      signal,
-      timeoutMs: formData === undefined ? REQUEST_TIMEOUT_MS : undefined,
-    });
+    const timeout = withTimeoutSignal({ signal, timeoutMs });
 
     try {
       return await withRetry({

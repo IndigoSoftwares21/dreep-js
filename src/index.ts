@@ -25,7 +25,7 @@ export type { AccessControlType, AssetStatus } from "@/constants/storage";
 export type { TagMatch, TagSource, TagStatus } from "@/constants/tags";
 export type { IndexStatus } from "@/constants/search";
 export type { BucketTarget, SignableAsset, UrlTarget } from "@/types/urlTarget";
-export type { UploadFile } from "@/types/upload";
+export type { ImageUploadTransform, UploadFile } from "@/types/upload";
 export type {
   Asset,
   BackgroundRemovedAsset,

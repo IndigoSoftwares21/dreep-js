@@ -29,6 +29,7 @@ import setMediaTags, { type SetMediaTagsParams } from "@/resources/setMediaTags"
 import tagImage, { type TagImageParams } from "@/resources/tagImage";
 import tagMedia, { type TagMediaParams } from "@/resources/tagMedia";
 import upload, { type UploadParams } from "@/resources/upload";
+import uploadFromUrl, { type UploadFromUrlParams } from "@/resources/uploadFromUrl";
 import buildAssetUrl from "@/url/buildAssetUrl";
 import buildSignedAssetUrl from "@/url/buildSignedAssetUrl";
 import buildSignedBucketUrl from "@/url/buildSignedBucketUrl";
@@ -90,6 +91,11 @@ class Dreep {
   /** Uploads a file, optionally transforming it before storage. */
   upload(params: Public<UploadParams>): Promise<Asset> {
     return upload({ ...params, request: this.#request });
+  }
+
+  /** Stores an image from a link: Dreep downloads it for you. */
+  uploadFromUrl(params: Public<UploadFromUrlParams>): Promise<Asset> {
+    return uploadFromUrl({ ...params, request: this.#request });
   }
 
   /** Starts a direct-to-storage upload for large files and browser clients. */

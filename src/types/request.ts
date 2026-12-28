@@ -13,6 +13,8 @@ export interface RequestOptions {
   /** Sent as multipart. Mutually exclusive with body. */
   formData?: FormData | undefined;
   signal?: AbortSignal | undefined;
+  /** Overrides the default timeout for a request known to take longer. */
+  timeoutMs?: number | undefined;
 }
 
 /**

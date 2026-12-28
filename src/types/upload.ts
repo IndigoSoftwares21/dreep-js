@@ -1,3 +1,5 @@
+import type { ImageFormat, TransformParams } from "@/types/transform";
+
 /**
  * Anything acceptable as an upload source.
  *
@@ -5,3 +7,9 @@
  * without the SDK importing anything from node:stream.
  */
 export type UploadFile = Blob | Uint8Array | AsyncIterable<Uint8Array>;
+
+/** Transforms that can be applied to an image before it's stored. */
+export type ImageUploadTransform = Pick<
+    TransformParams,
+    "width" | "height" | "fit" | "quality" | "gravity" | "dpr" | "rotate" | "blur" | "bg" | "radius" | "preset"
+> & { format?: ImageFormat };
