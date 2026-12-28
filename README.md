@@ -174,7 +174,7 @@ import { uploadFile } from "dreep/browser";
 await uploadFile({ uploadUrl: upload.uploadUrl, file, onProgress: setProgress });
 
 // 3. On your server — finalize
-const asset = await dreep.confirmUpload(upload.id);
+const asset = await dreep.confirmUpload({ id: upload.id });
 ```
 
 Until `confirm` is called the asset stays `pending` and is excluded from media listings.
@@ -212,13 +212,14 @@ if (!upload.alreadyExists) {
   await uploadFile({ uploadUrl: upload.uploadUrl!, file }); // in the browser
 }
 
-const asset = await dreep.confirmUpload(upload.id);
+const asset = await dreep.confirmUpload({ id: upload.id });
 ```
 
 `confirm` also accepts a transform, applied before the asset goes `ready`:
 
 ```ts
-const asset = await dreep.confirmUpload(upload.id, {
+const asset = await dreep.confirmUpload({
+  id: upload.id,
   transform: { width: 1200, format: "webp" },
 });
 ```
