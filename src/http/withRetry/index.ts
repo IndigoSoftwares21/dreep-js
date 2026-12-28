@@ -5,6 +5,8 @@ interface WithRetryParams<TResult> {
   /** Decides, per failure, whether another attempt is worth making. */
   shouldRetry: (error: unknown) => boolean;
   attempts?: number;
+  /** Doubles after every failed attempt. */
+  baseDelayMs?: number;
 }
 
 // Deliberately not unref'd: this delay is part of an operation the caller is
@@ -24,6 +26,7 @@ const withRetry = async <TResult>({
   run,
   shouldRetry,
   attempts = RETRY_ATTEMPTS,
+  baseDelayMs = RETRY_BASE_DELAY_MS,
 }: WithRetryParams<TResult>): Promise<TResult> => {
   let lastError: unknown;
 
@@ -37,7 +40,7 @@ const withRetry = async <TResult>({
         throw error;
       }
 
-      await delay(RETRY_BASE_DELAY_MS * 2 ** attempt);
+      await delay(baseDelayMs * 2 ** attempt);
     }
   }
 

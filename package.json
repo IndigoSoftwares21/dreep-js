@@ -1,6 +1,6 @@
 {
   "name": "dreep",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "The official Node.js SDK for Dreep — media storage, image and video transformation, document conversion, OCR, background removal, and image tagging.",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -15,6 +15,16 @@
       "require": {
         "types": "./dist/cjs/index.d.ts",
         "default": "./dist/cjs/index.js"
+      }
+    },
+    "./browser": {
+      "import": {
+        "types": "./dist/esm/browser/index.d.ts",
+        "default": "./dist/esm/browser/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/browser/index.d.ts",
+        "default": "./dist/cjs/browser/index.js"
       }
     },
     "./package.json": "./package.json"

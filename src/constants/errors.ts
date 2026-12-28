@@ -22,6 +22,10 @@ export const ERROR_MESSAGE = {
     REQUEST_ABORTED: "The request was aborted.",
     REQUEST_FAILED: "The request failed before a response was received.",
     UNKNOWN: "The request failed.",
+    UPLOAD_STALLED: "The upload stalled. Check your connection and try again.",
+    MISSING_UPLOAD_URL:
+        "uploadFile() needs the uploadUrl from presignUpload(). There isn't one when alreadyExists is true, because there's nothing left to upload.",
+    NOT_A_BROWSER: "uploadFile() only works in a browser. On a server, use dreep.upload() instead.",
     MISSING_WEBHOOK_SECRET:
         "verifyWebhook() needs the endpoint's signing secret (whsec_…). It's shown once when you add the endpoint in the dashboard.",
     WEBHOOK_PAYLOAD_NOT_RAW:
